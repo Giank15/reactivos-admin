@@ -1,0 +1,177 @@
+/* Newsletter Modal Styles - Usa las variables CSS del tema */
+
+.description {
+  font-size: var(--font-size-base, 16px);
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1.6;
+  margin-bottom: var(--space-4, 16px);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.label {
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  color: var(--color-text-primary, #0f172a);
+}
+
+.input {
+  padding: var(--space-3, 12px);
+  font-size: var(--font-size-base, 16px);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--border-radius-md, 6px);
+  background-color: var(--color-bg-primary, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.input:disabled {
+  background-color: var(--color-bg-tertiary, #f8fafc);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-secondary, #64748b);
+  cursor: pointer;
+}
+
+.checkbox input[type='checkbox'] {
+  margin-top: 2px;
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.checkbox input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4, 16px);
+  font-size: var(--font-size-xs, 12px);
+  flex-wrap: wrap;
+}
+
+.link {
+  color: #dc2626;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.link:hover {
+  opacity: 0.7;
+  text-decoration: underline;
+}
+
+.errorMessage {
+  padding: var(--space-3, 12px);
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--border-radius-md, 6px);
+  color: #dc2626;
+  font-size: var(--font-size-sm, 14px);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3, 12px);
+  margin-top: var(--space-2, 8px);
+}
+
+.cancelBtn,
+.submitBtn {
+  flex: 1;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 500;
+  border-radius: var(--border-radius-md, 6px);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.cancelBtn {
+  background-color: var(--color-bg-tertiary, #f8fafc);
+  color: var(--color-text-secondary, #64748b);
+}
+
+.cancelBtn:hover:not(:disabled) {
+  background-color: var(--color-bg-secondary, #f1f5f9);
+}
+
+.submitBtn {
+  background-color: #dc2626;
+  color: white;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.submitBtn:disabled,
+.cancelBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Success State */
+.successMessage {
+  text-align: center;
+  padding: var(--space-6, 24px) 0;
+}
+
+.successIcon {
+  margin: 0 auto var(--space-4, 16px);
+  display: block;
+}
+
+.successTitle {
+  font-size: var(--font-size-xl, 20px);
+  font-weight: 600;
+  color: var(--color-text-primary, #0f172a);
+  margin-bottom: var(--space-3, 12px);
+}
+
+.successText {
+  font-size: var(--font-size-base, 16px);
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1.6;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .links {
+    flex-direction: column;
+    gap: var(--space-2, 8px);
+  }
+}

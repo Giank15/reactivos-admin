@@ -1,0 +1,52 @@
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-bg-overlay);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    padding: var(--spacing-4);
+}
+
+.modal {
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-6);
+    max-width: 400px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+}
+
+.modal h3 {
+    margin: 0 0 var(--spacing-3);
+    color: var(--color-text-primary);
+    font-size: 1.25rem;
+}
+
+.modal p {
+    margin: 0 0 var(--spacing-6);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+
+.modal strong {
+    color: var(--color-primary);
+    font-size: 1.2em;
+}
+
+.actions {
+    display: flex;
+    gap: var(--spacing-3);
+    justify-content: center;
+}
+
+.actions button {
+    flex: 1;
+}

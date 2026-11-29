@@ -1,0 +1,106 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+}
+
+.info {
+  padding: var(--space-3, 12px);
+  background-color: var(--color-bg-secondary, #f8fafc);
+  border-radius: var(--border-radius-md, 6px);
+  color: var(--color-text-secondary, #475569);
+  font-size: var(--font-size-sm, 14px);
+  border-left: 3px solid var(--color-primary, #3b82f6);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.label {
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  color: var(--color-text-primary, #0f172a);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: var(--space-3, 12px);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--border-radius-md, 6px);
+  font-size: var(--font-size-base, 16px);
+  color: var(--color-text-primary, #0f172a);
+  background-color: var(--color-bg-primary, #ffffff);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+  font-family: inherit;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3, 12px);
+  padding-top: var(--space-4, 16px);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+}
+
+.btnSecondary,
+.btnPrimary {
+  padding: var(--space-2, 8px) var(--space-4, 16px);
+  border-radius: var(--border-radius-md, 6px);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  border: none;
+}
+
+.btnSecondary {
+  background-color: var(--color-bg-secondary, #f8fafc);
+  color: var(--color-text-secondary, #475569);
+  border: 1px solid var(--color-border, #e2e8f0);
+}
+
+.btnSecondary:hover {
+  background-color: var(--color-bg-tertiary, #f0f2f7);
+}
+
+.btnPrimary {
+  background-color: var(--color-primary, #3b82f6);
+  color: white;
+}
+
+.btnPrimary:hover {
+  background-color: var(--color-primary-dark, #2563eb);
+}
+
+@media (max-width: 640px) {
+  .footer {
+    flex-direction: column-reverse;
+  }
+
+  .btnSecondary,
+  .btnPrimary {
+    width: 100%;
+    justify-content: center;
+  }
+}

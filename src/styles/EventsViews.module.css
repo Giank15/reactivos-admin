@@ -1,0 +1,615 @@
+/* ===== EVENTS DASHBOARD — multi-view (calendar / cronograma / list / table) ===== */
+
+/* ---- Toolbar: month nav + view switcher ---- */
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.monthNav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.monthNavBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.monthNavBtn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.monthLabel {
+    min-width: 150px;
+    text-align: center;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    text-transform: capitalize;
+}
+
+.todayBtn {
+    margin-left: var(--space-1);
+    padding: 7px 14px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.todayBtn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.viewSwitch {
+    display: flex;
+    gap: 3px;
+    background: var(--color-bg-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 3px;
+    margin-left: auto;
+}
+
+.viewBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border: none;
+    background: transparent;
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.viewBtn:hover {
+    color: var(--color-text-primary);
+}
+.viewBtnActive {
+    background: var(--color-bg-card);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ---- Pagination (cronograma / lista / tabla) ---- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.pageInfo {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+}
+
+.pageButtons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.pageBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-card);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.pageBtn:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.pageBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pageCurrent {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+/* ---- Shared states ---- */
+.state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-12);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+.stateError {
+    color: var(--color-danger);
+}
+
+/* ---- Action buttons (shared by list / cronograma / calendar) ---- */
+.actionBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+.actionBtn:hover {
+    background: var(--color-bg-tertiary);
+}
+.actionDanger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-danger);
+}
+
+.typeChip {
+    font-size: 0.62rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--crono-color, var(--color-primary));
+    background: color-mix(in srgb, var(--crono-color, #1e4d9b) 14%, transparent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.wrapText {
+    display: block;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* ===========================================================
+   CRONOGRAMA — timeline grouped by day
+   =========================================================== */
+.cronograma {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.dayHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.dayDate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: var(--border-radius-lg);
+    background: var(--color-primary);
+    color: #ffffff;
+}
+.dayDateNum {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}
+.dayDateMon {
+    font-size: 0.6rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+}
+
+.dayInfo {
+    display: flex;
+    flex-direction: column;
+}
+.dayName {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    text-transform: capitalize;
+}
+.dayCount {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-left: 25px;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--color-border);
+}
+
+.item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--crono-color, var(--color-primary));
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-3) var(--space-4);
+    transition: box-shadow var(--transition-fast);
+}
+.item:hover {
+    box-shadow: var(--shadow-md);
+}
+.item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--space-5) - 6px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--crono-color, var(--color-primary));
+    border: 2px solid var(--color-bg-secondary);
+}
+
+.itemTime {
+    flex-shrink: 0;
+    width: 62px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--crono-color, var(--color-primary));
+}
+
+.itemMain {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.itemTitleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+.itemTitle {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+.itemMeta {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.itemActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+}
+
+/* ===========================================================
+   LISTA — flat rows sorted by date
+   =========================================================== */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.listRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--crono-color, var(--color-primary));
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-3) var(--space-4);
+    transition: box-shadow var(--transition-fast);
+}
+.listRow:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.listDate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    flex-shrink: 0;
+}
+.listDateNum {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--crono-color, var(--color-primary));
+    line-height: 1;
+}
+.listDateMon {
+    font-size: 0.6rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-tertiary);
+    margin-top: 2px;
+}
+
+.listTime {
+    flex-shrink: 0;
+    width: 54px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+}
+
+.listMain {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.listTitleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+.listTitle {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+.listMeta {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* ===========================================================
+   CALENDARIO — month grid with events in cells
+   =========================================================== */
+.cal {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    padding: var(--space-4);
+}
+
+.calWeekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.calWeekday {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-tertiary);
+    padding: 4px 0;
+}
+
+.calGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.calCell {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    background: var(--color-bg-card);
+    min-width: 0;
+    overflow: hidden;
+}
+.calCellEmpty {
+    background: var(--color-bg-secondary);
+    border-color: transparent;
+}
+.calCellToday {
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.calCellTop {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 18px;
+}
+
+.calTodayTag {
+    font-size: 0.56rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+    background: var(--color-primary);
+    padding: 2px 6px;
+    border-radius: 999px;
+    line-height: 1.1;
+}
+
+.calDayNum {
+    margin-left: auto;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-tertiary);
+}
+.calCellToday .calDayNum {
+    color: var(--color-primary);
+}
+
+.calEvents {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.calEv {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: var(--border-radius-sm);
+    background: color-mix(in srgb, var(--crono-color, #1e4d9b) 13%, transparent);
+    border-left: 3px solid var(--crono-color, var(--color-primary));
+    font-size: 0.7rem;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow: hidden;
+    transition: filter var(--transition-fast);
+}
+.calEv:hover {
+    filter: brightness(0.95);
+}
+.calEvTime {
+    flex-shrink: 0;
+    font-weight: var(--font-weight-bold);
+    color: var(--crono-color, var(--color-primary));
+}
+.calEvTitle {
+    min-width: 0;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.calMore {
+    font-size: 0.64rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-tertiary);
+    padding: 1px 4px;
+}
+
+.calLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-light);
+}
+.calLegendItem {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+.calLegendDot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+@media (max-width: 640px) {
+    .item,
+    .listRow {
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+    .viewBtn span {
+        display: none;
+    }
+}
+
+/* Calendario compacto en móvil — los eventos se muestran como puntos de color */
+@media (max-width: 600px) {
+    .cal {
+        padding: var(--space-2);
+    }
+    .calGrid,
+    .calWeekdays {
+        gap: 3px;
+    }
+    .calWeekday {
+        font-size: 0.56rem;
+    }
+    .calCell {
+        min-height: 58px;
+        padding: 3px;
+        gap: 3px;
+    }
+    .calCellTop {
+        min-height: 0;
+    }
+    .calEvents {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+    .calEv {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border-left: none;
+        border-radius: 50%;
+        background: var(--crono-color, var(--color-primary));
+    }
+    .calEvTime,
+    .calEvTitle {
+        display: none;
+    }
+    .calMore {
+        width: 100%;
+        font-size: 0.55rem;
+        padding: 0;
+    }
+    .calTodayTag {
+        font-size: 0.5rem;
+        padding: 1px 4px;
+    }
+}

@@ -1,0 +1,265 @@
+.editorWrapper {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: var(--space-6);
+    height: calc(100vh - 180px);
+    /* Fill remaining space below header */
+    min-height: 600px;
+}
+
+/* === LEFT COLUMN: CONFIGURATION PANEL === */
+.configPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    overflow-y: auto;
+    padding-right: var(--space-4);
+}
+
+.panelSection {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+.colorPicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.colorInput {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    background: none;
+    padding: 0;
+}
+
+/* === RIGHT COLUMN: LIVE PREVIEW === */
+.previewPanel {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.previewCard {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    padding: var(--space-8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-xl);
+    flex: 1;
+    min-height: 400px;
+}
+
+.qrContainer {
+    background: white;
+    /* QR always needs a consistent backing box */
+    padding: var(--space-4);
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: transform var(--transition-normal);
+}
+
+.qrContainer:hover {
+    transform: scale(1.02);
+}
+
+.actionsCard {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.downloadGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+}
+
+/* === BRANDING & LOGO SELECTION === */
+.brandingOptions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.logoGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+}
+
+.logoItem {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--border-radius-md);
+    border: 2px solid var(--color-border);
+    background: var(--color-bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all var(--transition-fast);
+    padding: var(--space-2);
+}
+
+.logoItem:hover {
+    border-color: var(--color-primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.logoActive {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.logoGridImg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.logoItem i,
+.logoItem svg {
+    color: var(--color-text-secondary);
+}
+
+.logoDanger:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger-light);
+}
+
+.logoDanger:hover svg {
+    color: var(--color-danger);
+}
+
+/* === STYLE SELECTORS (MATRIX / MONO) === */
+.styleGroup {
+    display: flex;
+    gap: var(--space-2);
+    background: var(--color-bg-primary);
+    padding: 3px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--color-border);
+}
+
+.styleBtn {
+    flex: 1;
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-medium);
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.styleBtn:hover {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+}
+
+.styleBtnActive {
+    background: var(--color-primary);
+    color: white !important;
+    box-shadow: var(--shadow-sm);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .editorWrapper {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: auto;
+        gap: var(--space-4);
+    }
+
+    .configPanel {
+        padding-right: 0;
+        overflow-y: visible;
+    }
+
+    .previewPanel {
+        position: relative;
+        top: 0;
+        order: -1;
+        margin-bottom: var(--space-4);
+    }
+
+    .previewCard {
+        min-height: 300px;
+        padding: var(--space-4);
+    }
+
+    .formGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .qrContainer {
+        transform: scale(0.85);
+        /* Prevent overflow on small screens */
+    }
+}
+
+@media (max-width: 480px) {
+    .qrContainer {
+        transform: scale(0.7);
+    }
+
+    .downloadGrid {
+        grid-template-columns: 1fr;
+    }
+}

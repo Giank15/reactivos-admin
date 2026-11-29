@@ -1,0 +1,140 @@
+/* ===== LOGIN — CENTERED LAYOUT ===== */
+
+.container {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f7fa;
+    padding: var(--space-4);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Background blurred logo */
+.container::before {
+    content: '';
+    position: absolute;
+    width: 120vw;
+    height: 120vh;
+    background-image: url('/logos/logo-elite-bem-negro.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.05;
+    filter: blur(8px);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Centered Card ── */
+.formCard {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    padding: var(--space-10) var(--space-8);
+    border-radius: 20px;
+    /* "solo los bordes tengan color" */
+    border: 2px solid var(--color-primary); 
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), 0 0 20px rgba(30, 77, 155, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.logo {
+    margin-bottom: var(--space-8);
+    object-fit: contain;
+}
+
+.form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.inputWrapper {
+    width: 100%;
+    position: relative;
+}
+
+.input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+    font-size: var(--font-size-base);
+    color: #0f172a;
+    background: #ffffff;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    outline: none;
+    font-family: inherit;
+}
+
+.input::placeholder {
+    color: #94a3b8;
+    font-size: var(--font-size-sm);
+}
+
+.input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 77, 155, 0.15);
+}
+
+.error {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: rgba(239, 68, 68, 0.06);
+    border: 1px solid rgba(239, 68, 68, 0.12);
+    border-radius: 8px;
+    color: #dc2626;
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+/* primary-colored button */
+.submitBtn {
+    width: 100%;
+    margin-top: var(--space-2);
+    padding: 14px;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    border-radius: 32px;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    letter-spacing: 0.01em;
+}
+
+.submitBtn:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(30, 77, 155, 0.3);
+}
+
+.submitBtn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.submitBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+    .formCard {
+        padding: var(--space-8) var(--space-6);
+        border-width: 1.5px;
+    }
+}

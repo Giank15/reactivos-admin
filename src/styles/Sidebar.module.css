@@ -1,0 +1,281 @@
+/* ===== MODERN UNIFIED SaaS SIDEBAR (DARK THEME) ===== */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: width var(--transition-slow) cubic-bezier(0.4, 0, 0.2, 1);
+  width: var(--sidebar-width);
+  background: #212121; /* Lighter dark gray */
+  border-right: 1px solid #2a2a2a;
+  color: #a0a0a0;
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-width);
+}
+
+/* Header / Brand Area */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  height: 70px;
+  border-bottom: 1px solid #2a2a2a;
+  transition: padding var(--transition-slow);
+  overflow: hidden;
+}
+
+.sidebar.collapsed .header {
+  padding: var(--space-4) 0;
+  justify-content: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.logoImage {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brandText {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #ffffff;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar.collapsed .brandText {
+  opacity: 0;
+  display: none;
+}
+
+.collapseBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--border-radius-md);
+  background: transparent;
+  color: #a0a0a0;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.collapseBtn:hover {
+  background: #333333;
+  color: #ffffff;
+  border-color: #404040;
+}
+
+/* When collapsed, we hide the header collapse button because we'll show a centered one instead if needed,
+   but actually the user wanted the hamburger menu. We'll show the hamburger in the header. */
+.sidebar.collapsed .brand {
+  display: none; /* Hide brand link when collapsed so only hamburger shows */
+}
+.sidebar.collapsed .collapseBtn {
+  display: flex; /* Keep hamburger visible to expand */
+}
+
+/* Scrollable Navigation Area */
+.navScroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  scrollbar-width: thin;
+  scrollbar-color: #333333 transparent;
+}
+
+.sidebar.collapsed .navScroll {
+  padding: var(--space-3) 0;
+}
+
+.navScroll::-webkit-scrollbar {
+  width: 4px;
+}
+.navScroll::-webkit-scrollbar-thumb {
+  background-color: #333333;
+  border-radius: 4px;
+}
+
+/* Section */
+.navSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sectionTitle {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #737373;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar.collapsed .sectionTitle {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Nav Items */
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  color: #a0a0a0;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border: 1px solid transparent;
+  overflow: hidden;
+  width: 100%; /* Ensures the background fills the whole container */
+}
+
+.sidebar.collapsed .navItem {
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+}
+
+.navIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #737373;
+  transition: color var(--transition-fast);
+}
+
+.navLabel {
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar.collapsed .navLabel {
+  opacity: 0;
+  width: 0;
+  display: none;
+}
+
+/* Hover States */
+.navItem:hover {
+  background: #2b2b2b;
+  color: #e5e5e5;
+}
+
+.navItem:hover .navIcon {
+  color: #e5e5e5;
+}
+
+/* Active State */
+.navItem.active {
+  background: #333333; /* Solid background, no transparency */
+  color: #ffffff;
+  border-color: #404040;
+}
+
+.navItem.active .navIcon {
+  color: var(--color-primary); /* primary blue for active icon */
+}
+
+/* Active Indicator (Left Bar) */
+.activeIndicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 16px;
+  background-color: var(--color-primary);
+  border-radius: 0 4px 4px 0;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.navItem.active .activeIndicator {
+  opacity: 1;
+}
+
+/* === CSS Tooltip for Collapsed State === */
+.tooltipContainer {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+.tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-10px);
+  background: #333333;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid #404040;
+  transition: all var(--transition-fast);
+  z-index: 1000;
+}
+
+.sidebar.collapsed .navItem:hover .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Bottom Actions Area (Hidden since we use Hamburger at top) */
+.footer {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+}
+

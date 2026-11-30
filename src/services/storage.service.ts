@@ -2,15 +2,11 @@ import { config } from '@/config/env';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 
 export type UploadFolder =
-  | 'banners'
-  | 'events'
-  | 'experiences'
   | 'gallery'
-  | 'packages'
-  | 'partners'
-  | 'promotions'
-  | 'services'
-  | 'ships'
+  | 'labs'
+  | 'managers'
+  | 'reagents'
+  | 'tools'
   | 'general';
 
 export class StorageApiService {

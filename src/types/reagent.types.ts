@@ -22,11 +22,15 @@ export interface ReagentBuildingRef {
         name?: string;
         location?: string;
     };
-    shelfIds: Array<{
-        _id?: string;
-        buildingId?: string;
-        name?: string;
-    }>;
+    shelfIds?: Array<
+        | string
+        | {
+            _id?: string;
+            buildingId?: string;
+            name?: string;
+        }
+        | null
+    >;
 }
 
 /**
@@ -36,7 +40,7 @@ export interface ReagentBuildingRef {
 export interface ReagentBuildingInput {
     buildingId: string; // ObjectId de la organización
     amount?: number;
-    shelfIds?: string[];
+    shelfIds: string[];
 }
 
 export interface Reagent {

@@ -8,7 +8,7 @@ import {
   GalleryLabelItem,
   type GalleryLabel,
 } from '@/types/gallery.types';
-import { ImageUpload } from '@/components/ui/ImageUpload';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { useGalleryLabels } from '@/hooks/useGalleryLabels';
 import styles from '@/styles/EntityForm.module.css';
 
@@ -212,7 +212,7 @@ export function GalleryForm({
 
       <div className={`${styles.field} ${styles.full}`}>
         <label>Imagen *</label>
-        <ImageUpload
+        <FileUpload
           value={form.image}
           onChange={(url) => setForm((p) => ({ ...p, image: url }))}
           folder="gallery"

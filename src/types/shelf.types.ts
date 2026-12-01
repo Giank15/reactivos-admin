@@ -17,7 +17,7 @@ export interface Shelf {
 
 export interface CreateShelfDto {
     slug?: string;
-    buildingId?: string;
+    buildingId: string;
     name: string;
     description?: string;
     isActive?: boolean;

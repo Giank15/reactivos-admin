@@ -2,10 +2,12 @@ import { config } from '@/config/env';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 
 export type UploadFolder =
+  | 'buildings'
   | 'gallery'
   | 'labs'
   | 'managers'
   | 'reagents'
+  | 'shelves'
   | 'tools'
   | 'general';
 

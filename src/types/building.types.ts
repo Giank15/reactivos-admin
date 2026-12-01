@@ -34,8 +34,8 @@ export interface BuildingEquipmentItem {
     name: string;
     description?: string;
     capacitance?: string;
-    refImage?: string;
-    technicalSpec?: string;
+    refImage: string;
+    technicalSpec: string;
     type: BuildingEquipmentType;
 }
 
@@ -44,7 +44,7 @@ export interface BuildingSupplyItem {
     name: string;
     description?: string;
     amount?: number;
-    refImage?: string;
+    refImage: string;
     type: BuildingSupplyType;
 }
 

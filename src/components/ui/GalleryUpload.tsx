@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react';
 import { StorageApiService, UploadFolder } from '@/services/storage.service';
 import { Skeleton } from '@/components/ui/Skeleton';
-import styles from '@/styles/ui/ImageUpload.module.css';
+import styles from '@/styles/ui/FileUpload.module.css';
 
 interface GalleryUploadProps {
   value: string[];

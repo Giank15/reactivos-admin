@@ -43,6 +43,20 @@ export function useShelves(limit = APP_CONSTANTS.UI.DEFAULT_PAGINATION_LIMIT) {
     );
 }
 
+// En el mismo archivo useShelves.ts, o en uno nuevo si preferís
+export function useShelvesByBuilding(buildingId: string, limit = 200) {
+    return useQuery({
+        queryKey: ['shelves', { buildingId, limit }],
+        queryFn: async () => {
+            const params: any = { page: 1, limit, buildingId };
+            const res = await ShelvesService.getShelfs(params);
+            return res?.data ?? [];
+        },
+        enabled: !!buildingId,        // no dispara con '' 
+        staleTime: 5 * 60 * 1000,     // 5 min: catálogo cambia poco
+    });
+}
+
 export function useShelf(id: string) {
     return useQuery({
         queryKey: ['shelves', id],

@@ -65,11 +65,17 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 
 # Salida standalone de Next.js (incluye server.js).
-COPY --from=builder /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 
 # Recursos estáticos compilados (CSS, JS, imágenes, fuentes, etc.).
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# ✅ SOLUCIÓN: Crear la carpeta de caché y darle permisos al usuario 'nextjs'
+RUN mkdir -p .next/cache
+RUN chown -R nextjs:nodejs .next
+RUN chmod -R 777 .next/cache
+
+# Cambiamos al usuario no root.
 USER nextjs
 
 # Ejecuta el servidor de Next.js generado en modo standalone.

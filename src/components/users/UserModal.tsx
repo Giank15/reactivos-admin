@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useI18n } from '@/providers/I18nProvider';
 import { Modal } from '@/components/ui/Modal';
-import { User, CreateUserDto, UpdateUserDto, UserRole } from '@/types/user.types';
+import { User, CreateUserDto, UpdateUserDto } from '@/types/user.types';
 import styles from '@/styles/UserModal.module.css';
 
 interface UserModalProps {
@@ -17,13 +17,12 @@ export function UserModal({ isOpen, onClose, userToEdit, onSubmit }: UserModalPr
     const { t } = useI18n();
     const isEditing = !!userToEdit;
 
-    // ... (rest of the state and handlers are below)
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
         email: '',
         password: '',
-        role: 'USER' as UserRole,
+        role: 'USER', // 👈 Ahora es un string simple
         isActive: true,
     });
 
@@ -39,7 +38,7 @@ export function UserModal({ isOpen, onClose, userToEdit, onSubmit }: UserModalPr
                     lastName: userToEdit.lastName,
                     email: userToEdit.email,
                     password: '', // Should be empty for editing
-                    role: userToEdit.role,
+                    role: typeof userToEdit.role === 'string' ? userToEdit.role : userToEdit.role?.name || 'USER',
                     isActive: userToEdit.isActive,
                 });
             } else {
@@ -70,14 +69,12 @@ export function UserModal({ isOpen, onClose, userToEdit, onSubmit }: UserModalPr
         setError(null);
 
         try {
-            const roleValue = typeof formData.role === 'object' && formData.role !== null ? formData.role._id || formData.role.name : formData.role as string;
-            
             if (isEditing) {
                 // For updates, we omit email and password unless password is provided
                 const payload: UpdateUserDto = {
                     firstName: formData.firstName,
                     lastName: formData.lastName,
-                    role: roleValue,
+                    role: formData.role,
                     isActive: formData.isActive,
                 };
                 await onSubmit(payload);
@@ -87,7 +84,7 @@ export function UserModal({ isOpen, onClose, userToEdit, onSubmit }: UserModalPr
                     lastName: formData.lastName,
                     email: formData.email,
                     password: formData.password,
-                    role: roleValue,
+                    role: formData.role,
                 };
                 await onSubmit(payload);
             }
@@ -169,7 +166,7 @@ export function UserModal({ isOpen, onClose, userToEdit, onSubmit }: UserModalPr
                     <select
                         name="role"
                         className="input"
-                        value={typeof formData.role === 'object' && formData.role !== null ? formData.role.name || formData.role._id : formData.role as string}
+                        value={formData.role}
                         onChange={handleChange}
                     >
                         <option value="USER">User</option>

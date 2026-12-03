@@ -1,5 +1,5 @@
 import { config } from '@/config/env';
-import { User, UserRole } from '@/types/user.types';
+import { User } from '@/types/user.types'; // 👈 Quitamos UserRole
 import { PaginatedResponse } from '@/types/api.types';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 
@@ -7,7 +7,7 @@ export interface GetUsersParams {
     page?: number;
     limit?: number;
     search?: string;
-    role?: UserRole | 'ALL';
+    role?: string | 'ALL'; // 👈 Cambiado a string
     status?: string | 'ALL';
     dateFrom?: string;
     dateTo?: string;
@@ -35,12 +35,13 @@ export class UsersApiService {
         if (params.page) queryParams.append('page', params.page.toString());
         if (params.limit) queryParams.append('limit', params.limit.toString());
         if (params.search) queryParams.append('search', params.search);
-        if (params.role && params.role !== 'ALL') queryParams.append('role', String(params.role));
+        if (params.role && params.role !== 'ALL') queryParams.append('role', params.role);
         if (params.status && params.status !== 'ALL') queryParams.append('status', params.status);
         if (params.dateFrom) queryParams.append('dateFrom', params.dateFrom);
         if (params.dateTo) queryParams.append('dateTo', params.dateTo);
         if (params.sortBy) queryParams.append('sortBy', params.sortBy);
         if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+
         const queryString = queryParams.toString();
         const url = `${config.apiUrl}/users${queryString ? `?${queryString}` : ''}`;
         const res = await fetchWithAuth(url);

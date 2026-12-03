@@ -251,7 +251,7 @@ export function Header() {
                   {user.firstName} {user.lastName}
                 </span>
                 <span className={styles.profileRole}>
-                  {typeof user.role === 'object' ? user.role?.name : user.role}
+                  {user.role}
                 </span>
               </div>
             </button>
@@ -263,9 +263,7 @@ export function Header() {
                     {user.firstName} {user.lastName}
                   </span>
                   <span className={styles.dropdownRole}>
-                    {typeof user.role === 'object'
-                      ? user.role?.name
-                      : user.role}
+                    {user.role}
                   </span>
                   <span className={styles.dropdownEmail}>{user.email}</span>
                 </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import {
   Gallery,
   CreateGalleryDto,
@@ -10,6 +10,7 @@ import {
 } from '@/types/gallery.types';
 import { FileUpload } from '@/components/ui/FileUpload';
 import { useGalleryLabels } from '@/hooks/useGalleryLabels';
+import { StorageApiService } from '@/services/storage.service';
 import styles from '@/styles/EntityForm.module.css';
 
 interface GalleryFormProps {
@@ -29,65 +30,17 @@ const EMPTY: {
   slug: '',
   name: '',
   description: '',
-  label: 'cultural',
+  label: 'general',
   image: '',
 };
 
 const FALLBACK_LABELS: GalleryLabelItem[] = [
-  {
-    _id: 'festival',
-    slug: 'festival',
-    name: 'Festival',
-    description: '',
-    color: '#ec4899',
-    order: 1,
-    createdAt: '',
-  },
-  {
-    _id: 'gastronomia',
-    slug: 'gastronomia',
-    name: 'Gastronomía',
-    description: '',
-    color: '#f59e0b',
-    order: 2,
-    createdAt: '',
-  },
-  {
-    _id: 'musica',
-    slug: 'musica',
-    name: 'Música',
-    description: '',
-    color: '#8b5cf6',
-    order: 3,
-    createdAt: '',
-  },
-  {
-    _id: 'cultural',
-    slug: 'cultural',
-    name: 'Cultural',
-    description: '',
-    color: '#3b7ddd',
-    order: 4,
-    createdAt: '',
-  },
-  {
-    _id: 'deportes',
-    slug: 'deportes',
-    name: 'Deportes',
-    description: '',
-    color: '#22c55e',
-    order: 5,
-    createdAt: '',
-  },
-  {
-    _id: 'temporada',
-    slug: 'temporada',
-    name: 'Temporada',
-    description: '',
-    color: '#0ea5e9',
-    order: 6,
-    createdAt: '',
-  },
+  { _id: 'general', slug: 'general', name: 'General', description: '', color: '#22c55e', order: 1, createdAt: '' },
+  { _id: 'instalacion', slug: 'instalacion', name: 'Instalación', description: '', color: '#3b7ddd', order: 2, createdAt: '' },
+  { _id: 'estante', slug: 'estante', name: 'Estante', description: '', color: '#dd893b', order: 3, createdAt: '' },
+  { _id: 'personal', slug: 'personal', name: 'Personal', description: '', color: '#f59e0b', order: 4, createdAt: '' },
+  { _id: 'instrumento', slug: 'instrumento', name: 'Instrumento', description: '', color: '#8b5cf6', order: 5, createdAt: '' },
+  { _id: 'reactivo', slug: 'reactivo', name: 'Reactivo', description: '', color: '#ec4899', order: 6, createdAt: '' },
 ];
 
 export function GalleryForm({
@@ -101,11 +54,38 @@ export function GalleryForm({
   const [error, setError] = useState<string | null>(null);
   const { items: labelItems, loading: labelsLoading } = useGalleryLabels(100);
 
+  // ── Lógica de limpieza de archivos huérfanos ──
+  const uploadedRef = useRef<Set<string>>(new Set());
+  const pendingKeepRef = useRef<Set<string>>(new Set());
+
+  const releaseUpload = (url?: string) => {
+    if (!url || !uploadedRef.current.has(url)) return;
+    uploadedRef.current.delete(url);
+    StorageApiService.delete(url).catch((err) =>
+      console.error('No se pudo borrar el archivo', url, err),
+    );
+  };
+
+  const discardOrphans = useCallback(async () => {
+    const keep = pendingKeepRef.current;
+    const orphans = [...uploadedRef.current].filter((u) => !keep.has(u));
+    uploadedRef.current.clear();
+    await Promise.allSettled(orphans.map((u) => StorageApiService.delete(u)));
+  }, []);
+
+  useEffect(() => {
+    return () => { void discardOrphans(); };
+  }, [discardOrphans]);
+
+  const handleCancel = async () => {
+    await discardOrphans();
+    onCancel();
+  };
+
   const labels = useMemo(() => {
     const source = labelItems.length > 0 ? labelItems : FALLBACK_LABELS;
     return [...source].sort(
-      (a, b) =>
-        (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name),
+      (a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name),
     );
   }, [labelItems]);
 
@@ -128,6 +108,13 @@ export function GalleryForm({
     setForm((p) => ({ ...p, [name]: value }));
   };
 
+  const handleFileChange = (url: string) => {
+    const previous = form.image;
+    if (previous && previous !== url) releaseUpload(previous);
+    if (url) uploadedRef.current.add(url);
+    setForm((p) => ({ ...p, image: url }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -140,13 +127,20 @@ export function GalleryForm({
         image: form.image.trim(),
       };
       if (form.slug.trim()) payload.slug = form.slug.trim();
+
       if (!payload.image) {
         setError('Debes subir una imagen');
         setLoading(false);
         return;
       }
+
+      // Registrar el archivo antes de guardar para que no se borre por accidente
+      pendingKeepRef.current = new Set([payload.image]);
+
       await onSubmit(payload);
+      await discardOrphans();
     } catch (err: any) {
+      pendingKeepRef.current = new Set(); // Falló: nada está a salvo
       setError(err.message || 'Error al guardar');
       setLoading(false);
     }
@@ -214,7 +208,7 @@ export function GalleryForm({
         <label>Imagen *</label>
         <FileUpload
           value={form.image}
-          onChange={(url) => setForm((p) => ({ ...p, image: url }))}
+          onChange={handleFileChange}
           folder="gallery"
           accept="image"
         />
@@ -226,7 +220,7 @@ export function GalleryForm({
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          onClick={onCancel}
+          onClick={handleCancel}
           disabled={loading}
         >
           Cancelar

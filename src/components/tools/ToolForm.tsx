@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
     Tool,
     CreateToolDto,
@@ -9,9 +9,11 @@ import {
     ToolMaterial,
 } from '@/types/tool.types';
 import { useBuildings } from '@/hooks/useBuildings';
-import { useShelves } from '@/hooks/useShelves';
+import { useShelves, useShelvesByBuilding } from '@/hooks/useShelves';
+import { StorageApiService } from '@/services/storage.service';
 import styles from '@/styles/EntityForm.module.css';
 import { FileUpload } from '../ui/FileUpload';
+import { Building } from '@/types/building.types';
 
 interface ToolFormProps {
     toEdit?: Tool | null;
@@ -24,8 +26,8 @@ interface BuildingInputRow {
     buildingId: string;
     amount?: number;
     shelfIds: string[];
-    buildingName?: string;    // fallback display
-    shelfDetails?: Array<{ _id: string; name: string }>; // fallback display
+    buildingName?: string;
+    shelfDetails?: Array<{ _id: string; name: string }>;
 }
 
 interface ToolFormState {
@@ -63,9 +65,6 @@ const EMPTY: ToolFormState = {
     isCertified: false,
     isActive: true,
 };
-
-import { useShelvesByBuilding } from '@/hooks/useShelves';
-import { Building } from '@/types/building.types';
 
 interface BuildingRowProps {
     item: BuildingInputRow;
@@ -121,7 +120,6 @@ function BuildingRow({
                 disabled={loadingBuildings}
             >
                 <option value="">— Selecciona un edificio —</option>
-                {/* Fallback: building no está en el catálogo */}
                 {item.buildingId &&
                     !availableBuildings.some((b) => b._id === item.buildingId) && (
                         <option value={item.buildingId}>{getBuildingLabel()}</option>
@@ -133,7 +131,6 @@ function BuildingRow({
                 ))}
             </select>
 
-            {/* Amount */}
             <input
                 type="number"
                 className="input"
@@ -143,7 +140,6 @@ function BuildingRow({
                 onChange={(e) => onChange(index, 'amount', Number(e.target.value))}
             />
 
-            {/* Shelves multi-select */}
             <select
                 multiple
                 className="input"
@@ -155,7 +151,6 @@ function BuildingRow({
                 disabled={!item.buildingId || loadingShelves}
                 size={Math.max(3, Math.min(shelves.length, 5))}
             >
-                {/* Fallback para shelves que ya no existen en el catálogo */}
                 {item.shelfIds
                     .filter((id) => !shelves.some((s) => s._id === id))
                     .map((id) => (
@@ -193,6 +188,34 @@ export function ToolForm({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // ── Lógica de limpieza de archivos huérfanos ──
+    const uploadedRef = useRef<Set<string>>(new Set());
+    const pendingKeepRef = useRef<Set<string>>(new Set());
+
+    const releaseUpload = (url?: string) => {
+        if (!url || !uploadedRef.current.has(url)) return;
+        uploadedRef.current.delete(url);
+        StorageApiService.delete(url).catch((err) =>
+            console.error('No se pudo borrar el archivo', url, err),
+        );
+    };
+
+    const discardOrphans = useCallback(async () => {
+        const keep = pendingKeepRef.current;
+        const orphans = [...uploadedRef.current].filter((u) => !keep.has(u));
+        uploadedRef.current.clear();
+        await Promise.allSettled(orphans.map((u) => StorageApiService.delete(u)));
+    }, []);
+
+    useEffect(() => {
+        return () => { void discardOrphans(); };
+    }, [discardOrphans]);
+
+    const handleCancel = async () => {
+        await discardOrphans();
+        onCancel();
+    };
+
     useEffect(() => {
         const normalizeString = (value: unknown) => {
             if (value === null || value === undefined) return undefined;
@@ -208,10 +231,9 @@ export function ToolForm({
 
         const buildings = (toEdit.buildings || []).map((item): BuildingInputRow => {
             const rawBuilding = item.buildingId as unknown;
-
-            // 1. buildingId: string o { _id, slug, name, ... }
             let resolvedBuildingId = '';
             let buildingName: string | undefined;
+
             if (typeof rawBuilding === 'string') {
                 resolvedBuildingId = normalizeString(rawBuilding) ?? '';
             } else if (rawBuilding && typeof rawBuilding === 'object') {
@@ -237,13 +259,9 @@ export function ToolForm({
                     const id = normalizeString(obj._id);
                     if (id) {
                         shelfIds.push(id);
-                        shelfDetails.push({
-                            _id: id,
-                            name: normalizeString(obj.name) ?? '',
-                        });
+                        shelfDetails.push({ _id: id, name: normalizeString(obj.name) ?? '' });
                     }
                 }
-                // null → ignorar (shelf borrado)
             }
 
             return {
@@ -274,73 +292,41 @@ export function ToolForm({
         });
     }, [toEdit]);
 
-    const getBuildingLabel = (item: BuildingInputRow) => {
-        const building = availableBuildings.find((b) => b._id === item.buildingId);
-        if (building?.name) {
-            return building.location
-                ? `${building.name} — ${building.location}`
-                : building.name;
-        }
-        if (item.buildingName) return item.buildingName;
-        return item.buildingId || 'Edificio desconocido';
-    };
-
-    const getShelfLabel = (
-        item: BuildingInputRow,
-        shelfId: string,
-        catalog: Array<{ _id: string; name: string }>,
-    ) => {
-        // 1. Catálogo cargado para ese building (si está disponible)
-        const fromCatalog = catalog.find((s) => s._id === shelfId);
-        if (fromCatalog?.name) return fromCatalog.name;
-
-        // 2. Fallback del toEdit
-        const fromEdit = item.shelfDetails?.find((s) => s._id === shelfId);
-        if (fromEdit?.name) return fromEdit.name;
-
-        return shelfId;
-    };
-
     const handleChange = (
-        e: React.ChangeEvent<
-            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >,
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => {
         const { name, value, type } = e.target;
         setForm((p) => ({
             ...p,
-            [name]:
-                type === 'checkbox'
-                    ? (e.target as HTMLInputElement).checked
-                    : type === 'number'
-                        ? Number(value)
-                        : value,
+            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : type === 'number' ? Number(value) : value,
         }));
     };
 
-    // Funciones de Building
-    const handleBuildingChange = (
-        index: number,
-        field: keyof BuildingInputRow,
-        value: any,
+    // ── Manejo de archivos (Imagen y PDF) ──
+    const handleFileChange = (
+        field: 'refImage' | 'certificateImage' | 'technicalSpec',
+        url: string,
     ) => {
+        const previous = form[field];
+
+        // Reemplazar o quitar: si el anterior se subió en esta sesión, nunca se guardó.
+        if (previous && previous !== url) releaseUpload(previous);
+        if (url) uploadedRef.current.add(url);
+
+        setForm((p) => ({ ...p, [field]: url }));
+    };
+
+    // ── Manejo de la lista de buildings ──
+    const handleBuildingChange = (index: number, field: keyof BuildingInputRow, value: any) => {
         setForm((prev) => {
             const buildings = [...prev.buildings];
             const current = buildings[index];
 
-            // Si cambia el building, limpiar shelfIds (los anteriores no aplican).
             if (field === 'buildingId' && current.buildingId !== value) {
-                buildings[index] = {
-                    ...current,
-                    buildingId: value,
-                    shelfIds: [],
-                    buildingName: undefined,
-                    shelfDetails: undefined,
-                };
+                buildings[index] = { ...current, buildingId: value, shelfIds: [], buildingName: undefined, shelfDetails: undefined };
             } else {
                 buildings[index] = { ...current, [field]: value };
             }
-
             return { ...prev, buildings };
         });
     };
@@ -364,13 +350,12 @@ export function ToolForm({
         setLoading(true);
         setError(null);
 
-        // Array con ObjectID
         const buildings = form.buildings
             .filter((b) => b.buildingId)
             .map((b) => ({
                 buildingId: b.buildingId,
                 amount: b.amount ?? 0,
-                shelfIds: b.shelfIds ?? [],     // ← siempre array, nunca undefined
+                shelfIds: b.shelfIds ?? [],
             }));
 
         try {
@@ -391,8 +376,19 @@ export function ToolForm({
                 isActive: form.isActive,
             };
             if (form.slug.trim()) payload.slug = form.slug.trim();
+
+            // Registrar qué archivos se van a guardar ANTES del await.
+            // Si el modal se desmonta durante el guardado, no se borrarán.
+            const keepUrls = new Set<string>();
+            if (payload.refImage) keepUrls.add(payload.refImage);
+            if (payload.certificateImage) keepUrls.add(payload.certificateImage);
+            if (payload.technicalSpec) keepUrls.add(payload.technicalSpec);
+            pendingKeepRef.current = keepUrls;
+
             await onSubmit(payload);
+            await discardOrphans();
         } catch (err: any) {
+            pendingKeepRef.current = new Set(); // El guardado falló: nada está a salvo.
             setError(err.message || 'Error al guardar');
             setLoading(false);
         }
@@ -515,6 +511,7 @@ export function ToolForm({
             </div>
 
             <div className={`${styles.field} ${styles.full}`}>
+                <label>Ubicaciones</label>
                 {form.buildings.map((item, index) => (
                     <BuildingRow
                         key={index}
@@ -538,7 +535,7 @@ export function ToolForm({
                 <label htmlFor="tool-refImage">Imagen referencial</label>
                 <FileUpload
                     value={form.refImage}
-                    onChange={(url) => setForm((p) => ({ ...p, image: url }))}
+                    onChange={(url) => handleFileChange('refImage', url)}
                     folder="tools"
                     accept="image"
                     label="Imagen referencial"
@@ -549,7 +546,7 @@ export function ToolForm({
                 <label htmlFor="tool-certificateImage">Imagen de certificado</label>
                 <FileUpload
                     value={form.certificateImage}
-                    onChange={(url) => setForm((p) => ({ ...p, image: url }))}
+                    onChange={(url) => handleFileChange('certificateImage', url)}
                     folder="tools"
                     accept="image"
                     label="Imagen de certificado"
@@ -560,7 +557,7 @@ export function ToolForm({
                 <label htmlFor="tool-technicalSpec">Especificaciones técnicas</label>
                 <FileUpload
                     value={form.technicalSpec}
-                    onChange={(url) => setForm((p) => ({ ...p, document: url }))}
+                    onChange={(url) => handleFileChange('technicalSpec', url)}
                     folder="tools"
                     accept="document"
                     label="Ficha técnica (PDF)"
@@ -598,7 +595,7 @@ export function ToolForm({
                 <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={onCancel}
+                    onClick={handleCancel} // 👈 Usa el nuevo handleCancel
                     disabled={loading}
                 >
                     Cancelar

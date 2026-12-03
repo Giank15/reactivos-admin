@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
     Reagent,
     CreateReagentDto,
@@ -8,9 +8,11 @@ import {
     ReagentClassification,
 } from '@/types/reagent.types';
 import { useBuildings } from '@/hooks/useBuildings';
-import { useShelves } from '@/hooks/useShelves';
+import { useShelves, useShelvesByBuilding } from '@/hooks/useShelves';
+import { StorageApiService } from '@/services/storage.service';
 import styles from '@/styles/EntityForm.module.css';
 import { FileUpload } from '../ui/FileUpload';
+import { Building } from '@/types/building.types';
 
 interface ReagentFormProps {
     toEdit?: Reagent | null;
@@ -23,8 +25,8 @@ interface BuildingInputRow {
     buildingId: string;
     amount?: number;
     shelfIds: string[];
-    buildingName?: string;    // fallback display
-    shelfDetails?: Array<{ _id: string; name: string }>; // fallback display
+    buildingName?: string;
+    shelfDetails?: Array<{ _id: string; name: string }>;
 }
 
 interface ReagentFormState {
@@ -57,9 +59,7 @@ const EMPTY: ReagentFormState = {
     isActive: true,
 };
 
-import { useShelvesByBuilding } from '@/hooks/useShelves';
-import { Building } from '@/types/building.types';
-
+// ── Subcomponente para las filas de edificios ──
 interface BuildingRowProps {
     item: BuildingInputRow;
     index: number;
@@ -77,7 +77,6 @@ function BuildingRow({
     onChange,
     onRemove,
 }: BuildingRowProps) {
-    // Hook por fila: se dispara cuando item.buildingId tiene valor.
     const { data: shelves = [], isLoading: loadingShelves } =
         useShelvesByBuilding(item.buildingId);
 
@@ -106,7 +105,6 @@ function BuildingRow({
                 marginBottom: '0.75rem',
             }}
         >
-            {/* Building select */}
             <select
                 className="input"
                 value={item.buildingId}
@@ -114,7 +112,6 @@ function BuildingRow({
                 disabled={loadingBuildings}
             >
                 <option value="">— Selecciona un edificio —</option>
-                {/* Fallback: building no está en el catálogo */}
                 {item.buildingId &&
                     !availableBuildings.some((b) => b._id === item.buildingId) && (
                         <option value={item.buildingId}>{getBuildingLabel()}</option>
@@ -126,7 +123,6 @@ function BuildingRow({
                 ))}
             </select>
 
-            {/* Amount */}
             <input
                 type="number"
                 className="input"
@@ -136,7 +132,6 @@ function BuildingRow({
                 onChange={(e) => onChange(index, 'amount', Number(e.target.value))}
             />
 
-            {/* Shelves multi-select */}
             <select
                 multiple
                 className="input"
@@ -148,7 +143,6 @@ function BuildingRow({
                 disabled={!item.buildingId || loadingShelves}
                 size={Math.max(3, Math.min(shelves.length, 5))}
             >
-                {/* Fallback para shelves que ya no existen en el catálogo */}
                 {item.shelfIds
                     .filter((id) => !shelves.some((s) => s._id === id))
                     .map((id) => (
@@ -174,6 +168,7 @@ function BuildingRow({
     );
 }
 
+// ── Componente Principal ──
 export function ReagentForm({
     toEdit,
     submitLabel,
@@ -181,11 +176,39 @@ export function ReagentForm({
     onCancel,
 }: ReagentFormProps) {
     const { buildings: availableBuildings, buildingLoading: loadingBuildings } = useBuildings(1000);
-    const { shelves: availableShelves, shelfLoading: loadingShelves } = useShelves(1000);
-    const [form, setForm] = useState(EMPTY);
+    const [form, setForm] = useState<ReagentFormState>(EMPTY);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // ── Lógica de limpieza de archivos huérfanos ──
+    const uploadedRef = useRef<Set<string>>(new Set());
+    const pendingKeepRef = useRef<Set<string>>(new Set());
+
+    const releaseUpload = (url?: string) => {
+        if (!url || !uploadedRef.current.has(url)) return;
+        uploadedRef.current.delete(url);
+        StorageApiService.delete(url).catch((err) =>
+            console.error('No se pudo borrar el archivo', url, err),
+        );
+    };
+
+    const discardOrphans = useCallback(async () => {
+        const keep = pendingKeepRef.current;
+        const orphans = [...uploadedRef.current].filter((u) => !keep.has(u));
+        uploadedRef.current.clear();
+        await Promise.allSettled(orphans.map((u) => StorageApiService.delete(u)));
+    }, []);
+
+    useEffect(() => {
+        return () => { void discardOrphans(); };
+    }, [discardOrphans]);
+
+    const handleCancel = async () => {
+        await discardOrphans();
+        onCancel();
+    };
+
+    // ── Cargar datos para edición ──
     useEffect(() => {
         const normalizeString = (value: unknown) => {
             if (value === null || value === undefined) return undefined;
@@ -201,22 +224,17 @@ export function ReagentForm({
 
         const buildings = (toEdit.buildings || []).map((item): BuildingInputRow => {
             const rawBuilding = item.buildingId as unknown;
-
-            // 1. buildingId: string o { _id, slug, name, ... }
             let resolvedBuildingId = '';
             let buildingName: string | undefined;
+
             if (typeof rawBuilding === 'string') {
                 resolvedBuildingId = normalizeString(rawBuilding) ?? '';
             } else if (rawBuilding && typeof rawBuilding === 'object') {
                 const b = rawBuilding as Record<string, unknown>;
-                resolvedBuildingId =
-                    normalizeString(b._id) ??
-                    normalizeString(b.slug) ??
-                    '';
+                resolvedBuildingId = normalizeString(b._id) ?? normalizeString(b.slug) ?? '';
                 buildingName = normalizeString(b.name);
             }
 
-            // 2. shelfIds: normalizar cada elemento a su _id + guardar nombre para display
             const rawShelves = (item.shelfIds ?? []) as unknown[];
             const shelfIds: string[] = [];
             const shelfDetails: Array<{ _id: string; name: string }> = [];
@@ -230,13 +248,9 @@ export function ReagentForm({
                     const id = normalizeString(obj._id);
                     if (id) {
                         shelfIds.push(id);
-                        shelfDetails.push({
-                            _id: id,
-                            name: normalizeString(obj.name) ?? '',
-                        });
+                        shelfDetails.push({ _id: id, name: normalizeString(obj.name) ?? '' });
                     }
                 }
-                // null → ignorar (shelf borrado)
             }
 
             return {
@@ -264,73 +278,41 @@ export function ReagentForm({
         });
     }, [toEdit]);
 
-    const getBuildingLabel = (item: BuildingInputRow) => {
-        const building = availableBuildings.find((b) => b._id === item.buildingId);
-        if (building?.name) {
-            return building.location
-                ? `${building.name} — ${building.location}`
-                : building.name;
-        }
-        if (item.buildingName) return item.buildingName;
-        return item.buildingId || 'Edificio desconocido';
-    };
-
-    const getShelfLabel = (
-        item: BuildingInputRow,
-        shelfId: string,
-        catalog: Array<{ _id: string; name: string }>,
-    ) => {
-        // 1. Catálogo cargado para ese building (si está disponible)
-        const fromCatalog = catalog.find((s) => s._id === shelfId);
-        if (fromCatalog?.name) return fromCatalog.name;
-
-        // 2. Fallback del toEdit
-        const fromEdit = item.shelfDetails?.find((s) => s._id === shelfId);
-        if (fromEdit?.name) return fromEdit.name;
-
-        return shelfId;
-    };
-
     const handleChange = (
-        e: React.ChangeEvent<
-            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >,
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => {
         const { name, value, type } = e.target;
         setForm((p) => ({
             ...p,
-            [name]:
-                type === 'checkbox'
-                    ? (e.target as HTMLInputElement).checked
-                    : type === 'number'
-                        ? Number(value)
-                        : value,
+            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : type === 'number' ? Number(value) : value,
         }));
     };
 
-    // Funciones de Building
-    const handleBuildingChange = (
-        index: number,
-        field: keyof BuildingInputRow,
-        value: any,
+    // ── Manejo de archivos (Imagen y PDF) ──
+    const handleFileChange = (
+        field: 'refImage' | 'technicalSpec',
+        url: string,
     ) => {
+        const previous = form[field];
+
+        // Reemplazar o quitar: si el anterior se subió en esta sesión, nunca se guardó.
+        if (previous && previous !== url) releaseUpload(previous);
+        if (url) uploadedRef.current.add(url);
+
+        setForm((p) => ({ ...p, [field]: url }));
+    };
+
+    // ── Manejo de la lista de buildings ──
+    const handleBuildingChange = (index: number, field: keyof BuildingInputRow, value: any) => {
         setForm((prev) => {
             const buildings = [...prev.buildings];
             const current = buildings[index];
 
-            // Si cambia el building, limpiar shelfIds (los anteriores no aplican).
             if (field === 'buildingId' && current.buildingId !== value) {
-                buildings[index] = {
-                    ...current,
-                    buildingId: value,
-                    shelfIds: [],
-                    buildingName: undefined,
-                    shelfDetails: undefined,
-                };
+                buildings[index] = { ...current, buildingId: value, shelfIds: [], buildingName: undefined, shelfDetails: undefined };
             } else {
                 buildings[index] = { ...current, [field]: value };
             }
-
             return { ...prev, buildings };
         });
     };
@@ -349,18 +331,18 @@ export function ReagentForm({
         }));
     };
 
+    // ── Submit ──
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         setError(null);
 
-        // Array con ObjectID
         const buildings = form.buildings
             .filter((b) => b.buildingId)
             .map((b) => ({
                 buildingId: b.buildingId,
                 amount: b.amount ?? 0,
-                shelfIds: b.shelfIds ?? [],     // ← siempre array, nunca undefined
+                shelfIds: b.shelfIds ?? [],
             }));
 
         try {
@@ -378,8 +360,18 @@ export function ReagentForm({
                 isActive: form.isActive,
             };
             if (form.slug.trim()) payload.slug = form.slug.trim();
+
+            // Registrar qué archivos se van a guardar ANTES del await.
+            // Si el modal se desmonta durante el guardado, no se borrarán.
+            const keepUrls = new Set<string>();
+            if (payload.refImage) keepUrls.add(payload.refImage);
+            if (payload.technicalSpec) keepUrls.add(payload.technicalSpec);
+            pendingKeepRef.current = keepUrls;
+
             await onSubmit(payload);
+            await discardOrphans();
         } catch (err: any) {
+            pendingKeepRef.current = new Set(); // El guardado falló: nada está a salvo.
             setError(err.message || 'Error al guardar');
             setLoading(false);
         }
@@ -407,7 +399,7 @@ export function ReagentForm({
                 <label htmlFor="reagent-shortDescription">Descripción corta</label>
                 <input
                     type="text"
-                    id="Reagent-shortDescription"
+                    id="reagent-shortDescription"
                     name="shortDescription"
                     className="input"
                     value={form.shortDescription}
@@ -488,6 +480,7 @@ export function ReagentForm({
             </div>
 
             <div className={`${styles.field} ${styles.full}`}>
+                <label>Ubicaciones</label>
                 {form.buildings.map((item, index) => (
                     <BuildingRow
                         key={index}
@@ -511,7 +504,7 @@ export function ReagentForm({
                 <label htmlFor="reagent-refImage">Imagen referencial</label>
                 <FileUpload
                     value={form.refImage}
-                    onChange={(url) => setForm((p) => ({ ...p, image: url }))}
+                    onChange={(url) => handleFileChange('refImage', url)} // 👈 Corregido
                     folder="reagents"
                     accept="image"
                     label="Imagen referencial"
@@ -522,7 +515,7 @@ export function ReagentForm({
                 <label htmlFor="reagent-technicalSpec">Especificaciones técnicas</label>
                 <FileUpload
                     value={form.technicalSpec}
-                    onChange={(url) => setForm((p) => ({ ...p, document: url }))}
+                    onChange={(url) => handleFileChange('technicalSpec', url)} // 👈 Corregido
                     folder="reagents"
                     accept="document"
                     label="Ficha técnica (PDF)"
@@ -549,7 +542,7 @@ export function ReagentForm({
                 <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={onCancel}
+                    onClick={handleCancel} // 👈 Usa el nuevo handleCancel
                     disabled={loading}
                 >
                     Cancelar

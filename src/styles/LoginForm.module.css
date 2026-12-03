@@ -18,7 +18,7 @@
     position: absolute;
     width: 120vw;
     height: 120vh;
-    background-image: url('/logos/logo-elite-bem-negro.png');
+    background-image: url('/logos/logo-quimica.3.png');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -39,7 +39,7 @@
     padding: var(--space-10) var(--space-8);
     border-radius: 20px;
     /* "solo los bordes tengan color" */
-    border: 2px solid var(--color-primary); 
+    border: 2px solid var(--color-primary);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), 0 0 20px rgba(30, 77, 155, 0.1);
     display: flex;
     flex-direction: column;

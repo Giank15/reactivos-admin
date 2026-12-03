@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { StorageApiService } from '@/services/storage.service';
 import {
     Building,
     CreateBuildingDto,
@@ -55,6 +56,16 @@ const EMPTY: BuildingFormState = {
     isActive: true,
 };
 
+const collectUrls = (
+    ...lists: Array<Array<{ refImage?: string; technicalSpec?: string }> | undefined>
+): Set<string> =>
+    new Set(
+        lists
+            .flatMap((l) => l ?? [])
+            .flatMap((i) => [i.refImage, i.technicalSpec])
+            .filter((u): u is string => !!u),
+    );
+
 export function BuildingForm({
     toEdit,
     submitLabel,
@@ -65,6 +76,34 @@ export function BuildingForm({
     const [form, setForm] = useState(EMPTY);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const uploadedRef = useRef<Set<string>>(new Set());    // URLs subidas en esta sesión
+    const pendingKeepRef = useRef<Set<string>>(new Set()); // URLs que se están guardando
+
+    const releaseUpload = (url?: string) => {
+        if (!url || !uploadedRef.current.has(url)) return;
+        uploadedRef.current.delete(url);
+        StorageApiService.delete(url).catch((err) =>
+            console.error('No se pudo borrar el archivo', url, err),
+        );
+    };
+
+    const discardOrphans = useCallback(async () => {
+        const keep = pendingKeepRef.current;
+        const orphans = [...uploadedRef.current].filter((u) => !keep.has(u));
+        uploadedRef.current.clear();
+        await Promise.allSettled(orphans.map((u) => StorageApiService.delete(u)));
+    }, []);
+
+    // Cubre el caso en que el padre desmonta el formulario sin pasar por Cancelar.
+    useEffect(() => {
+        return () => { void discardOrphans(); };
+    }, [discardOrphans]);
+
+    const handleCancel = async () => {
+        await discardOrphans();
+        onCancel();
+    };
 
     useEffect(() => {
         const normalizeString = (value: unknown) => {
@@ -102,21 +141,10 @@ export function BuildingForm({
                 slug: toEdit.slug,
                 managers: (toEdit.managers || []).map((item) => {
                     const rawManager = item.managerId as any;
-                    const rawManagerId = resolveManagerId(rawManager);
-
-                    const matchedManager = availableManagers.find(
-                        (org) =>
-                            org._id === rawManagerId ||
-                            org.slug === rawManagerId,
-                    );
-
-                    const resolvedManagerId = matchedManager?._id || rawManagerId || '';
-                    const managerName = matchedManager?.name || extractManagerName(rawManager);
-
                     return {
-                        managerId: resolvedManagerId,
+                        managerId: resolveManagerId(rawManager) ?? '',
                         role: item.role || 'responsable',
-                        managerName,
+                        managerName: extractManagerName(rawManager),
                     };
                 }),
                 type: toEdit.type || 'Laboratorio',
@@ -129,7 +157,7 @@ export function BuildingForm({
                 isActive: toEdit.isActive,
             });
         }
-    }, [toEdit, availableManagers]);
+    }, [toEdit]);
 
     const getManagerLabel = (item: ManagerInputRow) => {
         const manager = availableManagers.find((org) => org._id === item.managerId);
@@ -198,11 +226,14 @@ export function BuildingForm({
     const handleAddEquipment = () => {
         setForm((prev) => ({
             ...prev,
-            equipments: [...prev.equipments, { name: prev.name, description: '', capacitance: '', refImage: '', technicalSpec: '', type: 'Calentamiento y separación' }],
+            equipments: [...prev.equipments, { name: 'Equipo', description: '', capacitance: '', refImage: '', technicalSpec: '', type: 'Calentamiento y separación' }],
         }));
     };
 
     const handleRemoveEquipment = (index: number) => {
+        const item = form.equipments[index];
+        releaseUpload(item.refImage);
+        releaseUpload(item.technicalSpec);
         setForm((prev) => ({
             ...prev,
             equipments: prev.equipments.filter((_, i) => i !== index),
@@ -213,7 +244,7 @@ export function BuildingForm({
     const handleSupplyChange = (
         index: number,
         field: keyof BuildingSupplyItem,
-        value: string,
+        value: string | number,
     ) => {
         setForm((prev) => {
             const supplies = [...prev.supplies];
@@ -225,15 +256,37 @@ export function BuildingForm({
     const handleAddSupply = () => {
         setForm((prev) => ({
             ...prev,
-            supplies: [...prev.supplies, { name: prev.name, description: '', amount: 0, refImage: '', type: 'Fungibles' }],
+            supplies: [...prev.supplies, { name: 'Ísumo', description: '', amount: 0, refImage: '', type: 'Fungibles' }],
         }));
     };
 
     const handleRemoveSupply = (index: number) => {
+        releaseUpload(form.supplies[index].refImage);
         setForm((prev) => ({
             ...prev,
             supplies: prev.supplies.filter((_, i) => i !== index),
         }));
+    };
+
+    // Cambiar archivo
+    const handleFileChange = (
+        list: 'equipments' | 'supplies',
+        index: number,
+        field: 'refImage' | 'technicalSpec',
+        url: string,
+    ) => {
+        const row = form[list][index] as { refImage?: string; technicalSpec?: string };
+        const previous = row?.[field];
+
+        // Reemplazar o quitar: si el anterior se subió en esta sesión, nunca se guardó.
+        if (previous && previous !== url) releaseUpload(previous);
+        if (url) uploadedRef.current.add(url);
+
+        if (list === 'equipments') {
+            handleEquipmentChange(index, field, url);
+        } else {
+            handleSupplyChange(index, field as keyof BuildingSupplyItem, url);
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -252,18 +305,11 @@ export function BuildingForm({
         // Array estructurado
         const equipments = form.equipments.filter((item) =>
             item.name.trim() &&
-            item.description?.trim() &&
-            item.capacitance?.trim() &&
-            item.refImage.trim() &&
-            item.technicalSpec.trim() &&
             item.type
         );
 
         const supplies = form.supplies.filter((item) =>
             item.name.trim() &&
-            item.description?.trim() &&
-            item.amount &&
-            item.refImage.trim() &&
             item.type
         );
 
@@ -275,13 +321,18 @@ export function BuildingForm({
                 location: form.location || undefined,
                 shortDescription: form.shortDescription || undefined,
                 description: form.description || undefined,
-                equipments: equipments.length ? equipments : undefined,
-                supplies: supplies.length ? supplies : undefined,
+                equipments,
+                supplies,
                 isActive: form.isActive,
             };
             if (form.slug.trim()) payload.slug = form.slug.trim();
+            // Se marca ANTES del await: si onSubmit cierra el modal, el cleanup de
+            // desmontaje no debe borrar los archivos que se están guardando.
+            pendingKeepRef.current = collectUrls(payload.equipments, payload.supplies);
             await onSubmit(payload);
+            await discardOrphans();
         } catch (err: any) {
+            pendingKeepRef.current = new Set(); // el guardado falló: nada está a salvo aún
             setError(err.message || 'Error al guardar');
             setLoading(false);
         }
@@ -437,7 +488,7 @@ export function BuildingForm({
                         key={index}
                         style={{
                             display: 'grid',
-                            gridTemplateColumns: '150px 100px 110px 1fr 1fr auto',
+                            gridTemplateColumns: '150px 1fr 1fr 110px 1fr 1fr auto',
                             gap: '0.75rem',
                             alignItems: 'flex-end',
                             marginBottom: '0.75rem',
@@ -482,14 +533,14 @@ export function BuildingForm({
                         />
                         <FileUpload
                             value={item.refImage}
-                            onChange={(url) => handleEquipmentChange(index, 'refImage', url)}
+                            onChange={(url) => handleFileChange('equipments', index, 'refImage', url)}
                             folder="buildings"
                             accept="image"
                             label="Imagen referencial"
                         />
                         <FileUpload
                             value={item.technicalSpec}
-                            onChange={(url) => handleEquipmentChange(index, 'technicalSpec', url)}
+                            onChange={(url) => handleFileChange('equipments', index, 'technicalSpec', url)}
                             folder="buildings"
                             accept="document"
                             label="Ficha técnica (PDF)"
@@ -524,7 +575,7 @@ export function BuildingForm({
                         key={index}
                         style={{
                             display: 'grid',
-                            gridTemplateColumns: '150px 100px 110px 1fr 1fr auto',
+                            gridTemplateColumns: '150px 1fr 1fr 110px 1fr auto',
                             gap: '0.75rem',
                             alignItems: 'flex-end',
                             marginBottom: '0.75rem',
@@ -536,11 +587,8 @@ export function BuildingForm({
                             value={item.type}
                             onChange={(e) => handleSupplyChange(index, 'type', e.target.value)}
                         >
-                            <option value="Medición y volumétricos">Medición y volumétricos</option>
-                            <option value="Contención y mezcla">Contención y mezcla</option>
-                            <option value="Soporte y sujeción">Soporte y sujeción</option>
-                            <option value="Calentamiento y separación">Calentamiento y separación</option>
-                            <option value="Seguridad y protección">Seguridad y protección</option>
+                            <option value="Fungibles">Fungibles</option>
+                            <option value="No fungibles">No fungibles</option>
                         </select>
                         <input
                             type="text"
@@ -564,15 +612,15 @@ export function BuildingForm({
                             name={`supply-${index}-amount`}
                             className="input"
                             placeholder="Cantidad (opcional)"
-                            value={item.amount || ''}
-                            onChange={(e) => handleSupplyChange(index, 'amount', e.target.value)}
+                            value={item.amount}
+                            onChange={(e) => handleSupplyChange(index, 'amount', Number(e.target.value))}
                         />
                         <FileUpload
                             value={item.refImage}
-                            onChange={(url) => handleSupplyChange(index, 'refImage', url)}
+                            onChange={(url) => handleFileChange('supplies', index, 'refImage', url)}
                             folder="buildings"
-                            accept="document"
-                            label="Ficha técnica (PDF)"
+                            accept="image"
+                            label="Imagen referencial"
                         />
                         <button
                             type="button"
@@ -612,7 +660,7 @@ export function BuildingForm({
                 <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={onCancel}
+                    onClick={handleCancel}
                     disabled={loading}
                 >
                     Cancelar

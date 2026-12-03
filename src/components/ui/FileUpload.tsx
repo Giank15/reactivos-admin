@@ -23,13 +23,13 @@ const ACCEPT_MAP: Record<FileKind, string> = {
 
 const MAX_SIZE_MB: Record<FileKind, number> = {
   image: 5,
-  video: 150,
+  video: 100,
   document: 20,
 };
 
 const HINT_MAP: Record<FileKind, string> = {
   image: 'Subir imagen (jpg, png, webp, gif · máx. 5MB)',
-  video: 'Subir video (.mp4, .webm · máx. 150MB)',
+  video: 'Subir video (.mp4, .webm · máx. 100MB)',
   document: 'Subir documento (.pdf · máx. 20MB)',
 };
 

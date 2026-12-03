@@ -246,7 +246,7 @@ export function ManagerForm({
                             type="email"
                             name={`contactEmail-${index}`}
                             className="input"
-                            placeholder="dpto.comercial@ktamaranluxury.com"
+                            placeholder="giancralo_queirolo.15@outlook.es"
                             value={contactEmail}
                             required
                             onChange={(e) => handleContactEmailChange(index, e.target.value)}

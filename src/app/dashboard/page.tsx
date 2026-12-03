@@ -6,14 +6,12 @@ import { useStats } from '@/hooks/useStats';
 import {
   IconBuildingStore,
   IconCalendarEvent,
-  IconMapPin,
-  IconPhotoCheck,
   IconBuilding,
+  IconUserCheck,
+  IconTestPipe,
+  IconBuildingWarehouse,
+  IconMicroscope,
   IconPhotoShare,
-  IconConfetti,
-  IconRosetteDiscount,
-  IconGlassFull,
-  IconShip,
 } from '@tabler/icons-react';
 import styles from '@/styles/DashboardPage.module.css';
 
@@ -23,10 +21,42 @@ export default function DashboardPage() {
 
   const cards = [
     {
-      label: 'Laboratorios',
-      value: stats.labs,
-      href: '/dashboard/labs',
-      icon: <IconCalendarEvent size={20} stroke={1.5} />,
+      label: 'Laboratorios y almacenes',
+      value: stats.buildings,
+      href: '/dashboard/buildings',
+      icon: <IconBuilding size={20} stroke={1.5} />,
+      bg: '#e8f5e9',
+      color: '#2e7d32',
+    },
+    {
+      label: 'Responsables de laboratorio',
+      value: stats.managers,
+      href: '/dashboard/managers',
+      icon: <IconUserCheck size={20} stroke={1.5} />,
+      bg: '#e8f5e9',
+      color: '#2e7d32',
+    },
+    {
+      label: 'Lista de reactivos',
+      value: stats.reagents,
+      href: '/dashboard/reagents',
+      icon: <IconTestPipe size={20} stroke={1.5} />,
+      bg: '#e8f5e9',
+      color: '#2e7d32',
+    },
+    {
+      label: 'Estantes y ubicaciones',
+      value: stats.shelves,
+      href: '/dashboard/shelves',
+      icon: <IconBuildingWarehouse size={20} stroke={1.5} />,
+      bg: '#e8f5e9',
+      color: '#2e7d32',
+    },
+    {
+      label: 'Lista de instrumentos',
+      value: stats.tools,
+      href: '/dashboard/tools',
+      icon: <IconMicroscope size={20} stroke={1.5} />,
       bg: '#e8f5e9',
       color: '#2e7d32',
     },
@@ -51,7 +81,7 @@ export default function DashboardPage() {
             Bienvenido{user?.firstName ? `, ${user.firstName}` : ''}
           </h1>
           <p className={styles.welcomeSubtitle}>
-            Panel de administración de Ktamaran Luxury
+            Panel de administración de Inventario de Reactivos
           </p>
         </div>
       </div>

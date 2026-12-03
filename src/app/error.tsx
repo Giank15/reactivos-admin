@@ -21,8 +21,8 @@ export default function Error({
     <div className={styles.container}>
       <div className={styles.card}>
         <Image
-          src="/logos/KTAMARAN-LOGO.png"
-          alt="Ktamaran Luxury"
+          src="/logos/logo-quimica-3.png"
+          alt="Reactivos App"
           width={551}
           height={265}
           className={styles.logo}

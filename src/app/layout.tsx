@@ -12,11 +12,11 @@ import { ToastProvider } from '@/providers/ToastProvider';
 
 // ... (Metadata and viewport)
 export const metadata: Metadata = {
-    title: 'Ktamaran Luxury - Panel',
-    description: 'Panel de administración de Ktamaran Luxury',
+    title: 'Reactivos App - Panel',
+    description: 'Panel de administración de inventario de reactivos',
     icons: {
-        icon: '/logos/KTAMARAN-LOGO-BLANCO.png',
-        apple: '/logos/KTAMARAN-LOGO-BLANCO.png',
+        icon: '/logos/logo-quimica-3.png',
+        apple: '/logos/logo-quimica-3.png',
     },
 };
 

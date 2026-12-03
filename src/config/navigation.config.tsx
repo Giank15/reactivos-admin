@@ -1,17 +1,15 @@
 import { ReactNode } from 'react';
 import {
   SquaresFourIcon,
-  StorefrontIcon,
-  CalendarBlankIcon,
-  SealPercentIcon,
   UsersIcon,
   ShieldCheckIcon,
   BuildingsIcon,
   ImagesSquareIcon,
   TagIcon,
-  ConfettiIcon,
-  CheersIcon,
-  AnchorIcon,
+  IdentificationBadgeIcon,
+  TestTubeIcon,
+  LockersIcon,
+  MicroscopeIcon
 } from '@phosphor-icons/react';
 import { ImageIcon } from '@phosphor-icons/react/dist/ssr';
 
@@ -55,11 +53,11 @@ export const NAVIGATION_CONFIG: MenuSection[] = [
     titleKey: 'Contenido',
     items: [
       {
-        key: 'labs',
-        labelKey: 'Laboratios',
-        href: '/dashboard/labs',
-        icon: <CalendarBlankIcon size={20} weight="regular" />,
-        permission: { resource: 'labs', action: 'read' },
+        key: 'buildings',
+        labelKey: 'Instalaciones',
+        href: '/dashboard/buildings',
+        icon: <BuildingsIcon size={20} weight="regular" />,
+        permission: { resource: 'buildings', action: 'read' },
       },
       {
         key: 'gallery',
@@ -74,6 +72,34 @@ export const NAVIGATION_CONFIG: MenuSection[] = [
         href: '/dashboard/gallery-labels',
         icon: <TagIcon size={20} weight="regular" />,
         permission: { resource: 'gallery-labels', action: 'read' },
+      },
+      {
+        key: 'managers',
+        labelKey: 'Encargad@s',
+        href: '/dashboard/managers',
+        icon: <IdentificationBadgeIcon size={20} weight="regular" />,
+        permission: { resource: 'managers', action: 'read' },
+      },
+      {
+        key: 'reagents',
+        labelKey: 'Reactivos',
+        href: '/dashboard/reagents',
+        icon: <TestTubeIcon size={20} weight="regular" />,
+        permission: { resource: 'reagents', action: 'read' },
+      },
+      {
+        key: 'shelves',
+        labelKey: 'Estantes',
+        href: '/dashboard/shelves',
+        icon: <LockersIcon size={20} weight="regular" />,
+        permission: { resource: 'shelves', action: 'read' },
+      },
+      {
+        key: 'tools',
+        labelKey: 'Instrumentos',
+        href: '/dashboard/tools',
+        icon: <MicroscopeIcon size={20} weight="regular" />,
+        permission: { resource: 'tools', action: 'read' },
       },
     ],
   },

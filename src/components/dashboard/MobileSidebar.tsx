@@ -63,8 +63,8 @@ export function MobileSidebar() {
         <div className={styles.header}>
           <Link href="/dashboard" className={styles.brand} onClick={() => setOpen(false)}>
             <Image
-              src="/logos/KTAMARAN-LOGO-BLANCO.png"
-              alt="Ktamaran Luxury"
+              src="/logos/logo-quimica-3.png"
+              alt="Reactivos App"
               width={551}
               height={265}
               priority

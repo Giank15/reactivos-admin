@@ -14,6 +14,7 @@ import { AuthUser } from '@/types/user.types';
 import { tryRefreshToken } from '@/lib/fetchWithAuth';
 
 import { config } from '@/config/env';
+import { useRouter } from 'next/navigation';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout: clearAuth,
   } = useAuthStore();
 
+  const router = useRouter();
   const login = useCallback(
     async (email: string, password: string) => {
       setLoading(true);
@@ -58,7 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // if (typeof userData.role === 'object' ? userData.role?.name === 'USER' : userData.role === 'USER') {
         //   window.location.href = '/dashboard/websites';
         // } else {
-        window.location.href = '/dashboard';
+        router.push('/dashboard');
+        router.refresh();
         // }
       } catch (error) {
         setLoading(false);

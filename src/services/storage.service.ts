@@ -42,4 +42,12 @@ export class StorageApiService {
     const data = await res.json();
     return data.url ?? data.data?.url;
   }
+
+  static async delete(url: string): Promise<void> {
+    const res = await fetchWithAuth(
+      `${config.apiUrl}/storage?url=${encodeURIComponent(url)}`,
+      { method: 'DELETE' },
+    );
+    if (!res.ok) throw new Error('Error al eliminar el archivo');
+  }
 }

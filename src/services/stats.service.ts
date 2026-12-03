@@ -3,9 +3,10 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth';
 
 export interface DashboardStats {
   gallery: number;
-  labs: number;
+  buildings: number;
   managers: number;
   reagents: number;
+  shelves: number;
   tools: number;
 }
 
@@ -23,14 +24,15 @@ export class StatsApiService {
   }
 
   static async getStats(): Promise<DashboardStats> {
-    const [gallery, labs, managers, reagents, tools] = await Promise.all([
+    const [gallery, buildings, managers, reagents, shelves, tools] = await Promise.all([
       this.total('/gallery'),
-      this.total('/labs'),
+      this.total('/buildings'),
       this.total('/managers'),
       this.total('/reagents'),
+      this.total('/shelves'),
       this.total('/tools'),
     ]);
-    return { gallery, labs, managers, reagents, tools, };
+    return { gallery, buildings, managers, reagents, shelves, tools, };
   }
 }
 

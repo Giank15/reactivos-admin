@@ -7,8 +7,8 @@ export default function NotFound() {
     <div className={styles.container}>
       <div className={styles.card}>
         <Image
-          src="/logos/KTAMARAN-LOGO-BLANCO.png"
-          alt="Ktamaran Luxury"
+          src="/logos/logo-quimica-3.png"
+          alt="Reactivos App"
           width={551}
           height={265}
           className={styles.logo}

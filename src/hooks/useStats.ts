@@ -5,9 +5,10 @@ import { DashboardStats, StatsService } from '@/services/stats.service';
 
 const EMPTY: DashboardStats = {
   gallery: 0,
-  labs: 0,
+  buildings: 0,
   managers: 0,
   reagents: 0,
+  shelves: 0,
   tools: 0,
 };
 

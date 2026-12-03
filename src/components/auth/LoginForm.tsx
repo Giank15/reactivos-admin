@@ -34,8 +34,8 @@ export function LoginForm() {
     <div className={styles.container}>
       <div className={styles.formCard}>
         <Image
-          src="/logos/KTAMARAN-LOGO.png"
-          alt="Ktamaran Luxury"
+          src="/logos/logo-quimica-3.png"
+          alt="Reactivos App"
           width={551}
           height={265}
           className={styles.logo}

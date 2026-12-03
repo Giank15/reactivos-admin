@@ -1,0 +1,49 @@
+# Dependencias
+node_modules
+.pnp
+.pnp.*
+
+# Build de Next.js
+.next/
+out/
+build/
+
+# Producción
+dist
+
+# Entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Gestores de paquetes
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Varios
+.DS_Store
+*.pem
+*.log
+
+# Git
+.git
+.github
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Cobertura de pruebas
+coverage
+
+# Docker (se ignora a sí mismo, no es obligatorio pero evita recursividad)
+Dockerfile
+.dockerignore
+docker-compose.yml

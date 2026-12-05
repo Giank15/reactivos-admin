@@ -50,6 +50,7 @@
 
 .previewActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -120,8 +121,8 @@
   justify-content: center;
   gap: 8px;
   padding: 24px;
-  background-color: #f9fafb;
-  border: 1px dashed #d1d5db;
+  background-color: var(--color-bg-secondary);
+  border: 1px dashed var(--color-border);
   border-radius: 8px;
   min-height: 120px;
 }
@@ -133,10 +134,14 @@
 
 .documentLink {
   font-size: 14px;
-  color: #2563eb;
+  color: var(--color-text-secondary);
   text-decoration: underline;
 }
 
 .documentLink:hover {
-  color: #1d4ed8;
+  color: var(--color-text-secondary);
+}
+
+.cameraBtn {
+  width: 100%;
 }

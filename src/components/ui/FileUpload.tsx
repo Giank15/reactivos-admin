@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StorageApiService, UploadFolder } from '@/services/storage.service';
 import { Skeleton } from '@/components/ui/Skeleton';
 import styles from '@/styles/ui/FileUpload.module.css';
@@ -33,6 +33,33 @@ const HINT_MAP: Record<FileKind, string> = {
   document: 'Subir documento (.pdf · máx. 20MB)',
 };
 
+const MAX_CAMERA_DIMENSION = 1920;
+const CAMERA_JPEG_QUALITY = 0.85;
+
+async function compressImage(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, MAX_CAMERA_DIMENSION / Math.max(bitmap.width, bitmap.height));
+  const width = Math.round(bitmap.width * scale);
+  const height = Math.round(bitmap.height * scale);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    bitmap.close();
+    throw new Error('No se pudo procesar la imagen');
+  }
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', CAMERA_JPEG_QUALITY),
+  );
+  if (!blob) throw new Error('No se pudo procesar la imagen');
+  return new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' });
+}
+
 export function FileUpload({
   value,
   onChange,
@@ -41,30 +68,42 @@ export function FileUpload({
   label,
 }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const [canUseCamera, setCanUseCamera] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Solo en dispositivos táctiles. Se decide en un efecto para no desajustar el SSR.
+  useEffect(() => {
+    setCanUseCamera(accept === 'image' && window.matchMedia('(pointer: coarse)').matches);
+  }, [accept]);
 
-    const maxBytes = MAX_SIZE_MB[accept] * 1024 * 1024;
-    if (file.size > maxBytes) {
-      setError(`El archivo excede el máximo de ${MAX_SIZE_MB[accept]}MB`);
-      e.target.value = '';
-      return;
-    }
+  const handleFileSelect = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    source: 'file' | 'camera' = 'file',
+  ) => {
+    const input = e.target;
+    const selected = input.files?.[0];
+    if (!selected) return;
 
     setError(null);
     setUploading(true);
     try {
+      const file = source === 'camera' ? await compressImage(selected) : selected;
+
+      const maxBytes = MAX_SIZE_MB[accept] * 1024 * 1024;
+      if (file.size > maxBytes) {
+        setError(`El archivo excede el máximo de ${MAX_SIZE_MB[accept]}MB`);
+        return;
+      }
+
       const url = await StorageApiService.upload(file, folder);
       onChange(url);
     } catch (err: any) {
       setError(err.message || 'Error al subir el archivo');
     } finally {
       setUploading(false);
-      e.target.value = '';
+      input.value = '';
     }
   };
 
@@ -115,6 +154,15 @@ export function FileUpload({
             >
               Reemplazar
             </button>
+            {canUseCamera && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => cameraRef.current?.click()}
+              >
+                Tomar foto
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -125,22 +173,44 @@ export function FileUpload({
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          className={styles.dropzone}
-          onClick={() => inputRef.current?.click()}
-        >
-          {HINT_MAP[accept]}
-        </button>
+        <>
+          <button
+            type="button"
+            className={styles.dropzone}
+            onClick={() => inputRef.current?.click()}
+          >
+            {HINT_MAP[accept]}
+          </button>
+          {canUseCamera && (
+            <button
+              type="button"
+              className={`btn btn-secondary btn-sm ${styles.cameraBtn}`}
+              onClick={() => cameraRef.current?.click()}
+            >
+              Tomar foto
+            </button>
+          )}
+        </>
       )}
 
       <input
         ref={inputRef}
         type="file"
         accept={ACCEPT_MAP[accept]}
-        onChange={handleFileSelect}
+        onChange={(e) => handleFileSelect(e)}
         className={styles.hiddenInput}
       />
+
+      {accept === 'image' && (
+        <input
+          ref={cameraRef}
+          type="file"
+          accept={ACCEPT_MAP.image}
+          capture="environment"
+          onChange={(e) => handleFileSelect(e, 'camera')}
+          className={styles.hiddenInput}
+        />
+      )}
 
       {error && <span className={styles.errorText}>{error}</span>}
     </div>

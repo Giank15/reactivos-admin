@@ -72,6 +72,8 @@ export default function ToolsPage() {
                   <th style={{ textAlign: 'center' }}>Cantidad</th>
                   <th style={{ textAlign: 'center' }}>Modelo</th>
                   <th style={{ textAlign: 'center' }}>Capacidad</th>
+                  <th style={{ textAlign: 'center' }}>Imagen</th>
+                  <th style={{ textAlign: 'center' }}>Ficha técnica</th>
                   <th style={{ textAlign: 'center' }}>Estado</th>
                   <th style={{ width: '90px', textAlign: 'center' }}>Acciones</th>
                 </tr>
@@ -79,7 +81,7 @@ export default function ToolsPage() {
               <tbody>
                 {toolLoading ? (
                   <tr>
-                    <td colSpan={5}>
+                    <td colSpan={11}>
                       <div className={styles.loadingState}>
                         <span>Cargando...</span>
                       </div>
@@ -87,7 +89,7 @@ export default function ToolsPage() {
                   </tr>
                 ) : error ? (
                   <tr>
-                    <td colSpan={5}>
+                    <td colSpan={11}>
                       <div className={styles.emptyState}>
                         <p style={{ color: 'var(--color-danger)' }}>{error}</p>
                       </div>
@@ -95,7 +97,7 @@ export default function ToolsPage() {
                   </tr>
                 ) : tools.length === 0 ? (
                   <tr>
-                    <td colSpan={5}>
+                    <td colSpan={11}>
                       <div className={styles.emptyState}>
                         <p>No hay instrumentos registrados.</p>
                       </div>
@@ -133,6 +135,38 @@ export default function ToolsPage() {
                           {org.capacitance || '—'}
                         </span>
                       </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {org.refImage ? (
+                          <a
+                            href={org.refImage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '4px 8px', minWidth: 'auto' }}
+                            title="Abrir imagen"
+                          >
+                            Ver
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {org.technicalSpec ? (
+                          <a
+                            href={org.technicalSpec}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '4px 8px', minWidth: 'auto' }}
+                            title="Abrir documento"
+                          >
+                            Ver
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td style={{ color: 'var(--color-text-secondary)', textAlign: 'center' }}>
                         <span
                           className={`badge ${org.isActive ? 'badge-active' : 'badge-inactive'}`}
@@ -146,7 +180,7 @@ export default function ToolsPage() {
                           style={{ justifyContent: 'flex-end' }}
                         >
                           <Link
-                            href={`/dashboard/Tools/${org._id}/edit`}
+                            href={`/dashboard/tools/${org._id}/edit`}
                             className={styles.actionBtn}
                             title="Editar"
                           >
@@ -186,9 +220,26 @@ export default function ToolsPage() {
                 </div>
                 <div className={styles.qrCardBody}>
                   <div className={styles.qrCardContent}>
-                    <strong>Slug:</strong> {org.slug} ·{' '}
+                    <strong>Tipo:</strong> {org.type} ·{' '}
+                    <strong>Material:</strong> {org.material} ·{' '}
+                    <strong>Cantidad:</strong> {org.totalAmount || 0} ·{' '}
                     <strong>Modelo:</strong> {org.modelName || '—'} ·{' '}
                     <strong>Capacidad:</strong> {org.capacitance || '—'} ·{' '}
+                    <strong>Imagen:</strong> {
+                      org.refImage ? (
+                        <a
+                          href={org.refImage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-secondary btn-sm"
+                          style={{ padding: '4px 8px', minWidth: 'auto' }}
+                          title="Abrir imagen"
+                        >
+                          Ver
+                        </a>
+                      ) : (
+                        '—'
+                      )} ·{' '}
                   </div>
                 </div>
                 <div className={styles.qrCardActions}>

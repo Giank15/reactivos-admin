@@ -71,6 +71,8 @@ export default function ReagentsPage() {
                   <th style={{ textAlign: 'center' }}>Cantidad</th>
                   <th style={{ textAlign: 'center' }}>Fórmula</th>
                   <th style={{ textAlign: 'center' }}>Código</th>
+                  <th style={{ textAlign: 'center' }}>Imagen</th>
+                  <th style={{ textAlign: 'center' }}>Ficha técnica</th>
                   <th style={{ textAlign: 'center' }}>Estado</th>
                   <th style={{ width: '90px', textAlign: 'center' }}>Acciones</th>
                 </tr>
@@ -128,6 +130,38 @@ export default function ReagentsPage() {
                         <span className={styles.wrapText}>
                           {org.code || '—'}
                         </span>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {org.refImage ? (
+                          <a
+                            href={org.refImage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '4px 8px', minWidth: 'auto' }}
+                            title="Abrir imagen"
+                          >
+                            Ver
+                          </a>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {org.technicalSpec ? (
+                          <a
+                            href={org.technicalSpec}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '4px 8px', minWidth: 'auto' }}
+                            title="Abrir documento"
+                          >
+                            Ver
+                          </a>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td style={{ color: 'var(--color-text-secondary)', textAlign: 'center' }}>
                         <span

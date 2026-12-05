@@ -347,6 +347,12 @@ export default function ToolsPage() {
             </div>
           </div>
         </Modal>
+        <FilePreviewModal
+          url={preview?.url ?? null}
+          kind={preview?.kind ?? 'image'}
+          title={preview?.title ?? ''}
+          onClose={() => setPreview(null)}
+        />
       </div>
     </RoleGuard>
   );

@@ -8,6 +8,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useTools, useDeleteTool } from '@/hooks/useTools';
 import { Modal } from '@/components/ui/Modal';
 import { FilterPanel } from '@/components/common/FilterPanel';
+import { FilePreviewModal, type PreviewKind } from '@/components/ui/FilePreviewModal';
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { TOOL_TYPE_COLORS, TOOL_MATERIAL_COLORS, TOOL_TYPE_LABELS, TOOL_MATERIAL_LABELS } from '@/components/tools/tool-meta'
@@ -30,6 +31,7 @@ export default function ToolsPage() {
   const deleteMut = useDeleteTool();
 
   const [toDelete, setToDelete] = useState<Tool | null>(null);
+  const [preview, setPreview] = useState<{ url: string; kind: PreviewKind; title: string } | null>(null);
 
   const handleDelete = async () => {
     if (!toDelete) return;
@@ -137,32 +139,30 @@ export default function ToolsPage() {
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         {org.refImage ? (
-                          <a
-                            href={org.refImage}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
                             className="btn btn-secondary btn-sm"
                             style={{ padding: '4px 8px', minWidth: 'auto' }}
                             title="Abrir imagen"
+                            onClick={() => setPreview({ url: org.refImage!, kind: 'image', title: org.name })}
                           >
                             Ver
-                          </a>
+                          </button>
                         ) : (
                           '—'
                         )}
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         {org.technicalSpec ? (
-                          <a
-                            href={org.technicalSpec}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
                             className="btn btn-secondary btn-sm"
                             style={{ padding: '4px 8px', minWidth: 'auto' }}
                             title="Abrir documento"
+                            onClick={() => setPreview({ url: org.technicalSpec!, kind: 'document', title: org.name })}
                           >
                             Ver
-                          </a>
+                          </button>
                         ) : (
                           '—'
                         )}
@@ -225,21 +225,32 @@ export default function ToolsPage() {
                     <strong>Cantidad:</strong> {org.totalAmount || 0} ·{' '}
                     <strong>Modelo:</strong> {org.modelName || '—'} ·{' '}
                     <strong>Capacidad:</strong> {org.capacitance || '—'} ·{' '}
-                    <strong>Imagen:</strong> {
-                      org.refImage ? (
-                        <a
-                          href={org.refImage}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-secondary btn-sm"
-                          style={{ padding: '4px 8px', minWidth: 'auto' }}
-                          title="Abrir imagen"
-                        >
-                          Ver
-                        </a>
-                      ) : (
-                        '—'
-                      )} ·{' '}
+                    <strong>Imagen:</strong> {org.refImage ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ padding: '4px 8px', minWidth: 'auto' }}
+                        title="Abrir imagen"
+                        onClick={() => setPreview({ url: org.refImage!, kind: 'image', title: org.name })}
+                      >
+                        Ver
+                      </button>
+                    ) : (
+                      '—'
+                    )} ·{' '}
+                    <strong>Ficha técnica: </strong> {org.technicalSpec ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ padding: '4px 8px', minWidth: 'auto' }}
+                        title="Abrir documento"
+                        onClick={() => setPreview({ url: org.technicalSpec!, kind: 'document', title: org.name })}
+                      >
+                        Ver
+                      </button>
+                    ) : (
+                      '—'
+                    )} ·{' '}
                   </div>
                 </div>
                 <div className={styles.qrCardActions}>
